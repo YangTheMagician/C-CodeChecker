@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C++ Code Explainer (Gemini Edition)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            padding: 30px;
+            color: #1a1a1a;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #0d47a1;
+        }
+
+        .subtitle {
+            font-size: 15px;
+            color: #555;
+            margin-bottom: 25px;
+        }
+
+        .api-note {
+            font-size: 13px;
+            color: #856404;
+            background: #fff3cd;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #ffeeba;
+        }
+
+        .samples {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .sbtn {
+            font-size: 13px;
+            padding: 6px 14px;
+            border: 1px solid #0d47a1;
+            border-radius: 20px;
+            background: white;
+            cursor: pointer;
+            color: #0d47a1;
+            transition: 0.2s;
+        }
+
+        .sbtn:hover {
+            background: #0d47a1;
+            color: white;
+        }
+
+        textarea {
+            width: 100%;
+            height: 220px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: #fafafa;
+            resize: vertical;
+            outline: none;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        textarea:focus {
+            border-color: #0d47a1;
+        }
+
+        #go {
+            font-size: 16px;
+            font-weight: 600;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            background: #0d47a1;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #go:hover {
+            background: #08306b;
+        }
+
+        #go:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        #out {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .card {
+            border-left: 5px solid #0d47a1;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 25px;
+        }
+
+        .lbl {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #777;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .txt {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #222;
+            white-space: pre-wrap;
+            margin-bottom: 20px;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #ddd;
+            margin: 20px 0;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tag {
+            font-size: 12px;
+            padding: 5px 15px;
+            border-radius: 20px;
+            background: #e3f2fd;
+            color: #0d47a1;
+            font-weight: 600;
+        }
+
+        .err {
+            font-size: 14px;
+            color: #721c24;
+            padding: 15px;
+            background: #f8d7da;
+            border-radius: 8px;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>C++ Code Explainer</h1>
+        <p class="subtitle">Powered by Gemini 1.5 Flash</p>
+
+        <div class="api-note">
+            <strong>Setup Required:</strong> Replace <code>YOUR_GEMINI_API_KEY_HERE</code> in the code with your key
+            from Google AI Studio.
+        </div>
+
+        <div class="samples">
+            <button class="sbtn" onclick="load('pointers')">Pointers</button>
+            <button class="sbtn" onclick="load('recursion')">Recursion</button>
+            <button class="sbtn" onclick="load('stl')">STL Vector</button>
+            <button class="sbtn" onclick="load('struct')">Structs</button>
+        </div>
+
+        <textarea id="code" placeholder="Paste your C++ code here..."></textarea>
+        <button id="go" onclick="run()">Explain this code →</button>
+
+        <div id="out"></div>
+    </div>
+
+    <script>
+        // --- STEP 1: CONFIGURATION ---
+        const API_KEY = "YOUR_GEMINI_API_KEY_HERE";
+
+        const samples = {
+            pointers: `#include <iostream>\nusing namespace std;\n\nint main() {\n    int x = 10;\n    int* ptr = &x;\n    cout << "Value: " << *ptr << endl;\n    *ptr = 20;\n    cout << "New value: " << x << endl;\n    return 0;\n}`,
+            recursion: `#include <iostream>\nusing namespace std;\n\nint factorial(int n) {\n    if (n <= 1) return 1;\n    return n * factorial(n - 1);\n}\n\nint main() {\n    cout << "Factorial of 5 is: " << factorial(5) << endl;\n    return 0;\n}`,
+            stl: `#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    vector<int> v = {5, 2, 8, 1, 9};\n    sort(v.begin(), v.end());\n    for (int x : v) cout << x << " ";\n    return 0;\n}`,
+            struct: `#include <iostream>\n#include <string>\nusing namespace std;\n\nstruct Student {\n    string name;\n    int roll;\n    float cgpa;\n};\n\nint main() {\n    Student s = {"Utkarsh", 101, 8.5};\n    cout << s.name << " - CGPA: " << s.cgpa << endl;\n    return 0;\n}`
+        };
+
+        function load(key) {
+            document.getElementById('code').value = samples[key];
+            document.getElementById('out').style.display = 'none';
+        }
+
+        // --- STEP 2: LOGIC ---
+        async function run() {
+            const code = document.getElementById('code').value.trim();
+            if (!code) return;
+
+            const btn = document.getElementById('go');
+            const out = document.getElementById('out');
+
+            btn.disabled = true;
+            btn.textContent = 'Gemini is thinking...';
+            out.style.display = 'none';
+
+            const prompt = `Explain this C++ code to a beginner CS student. 
+        Focus on logic and how memory or variables change.
+        Reply ONLY in this exact JSON format, no extra text, no markdown backticks:
+        {
+          "summary": "one sentence summary",
+          "explanation": "detailed walkthrough",
+          "concepts": ["concept1", "concept2"],
+          "tip": "one useful tip"
+        }
+        
+        Code:
+        ${code}`;
+
+            try {
+                // Gemini API uses a URL parameter for the key
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
+
+                const response = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }]
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error(data.error.message);
+                }
+
+                // Extract the text content from Gemini's response structure
+                const rawText = data.candidates[0].content.parts[0].text;
+
+                // Remove any potential markdown formatting the AI might include
+                const cleaned = rawText.replace(/```json|```/g, "").trim();
+                const result = JSON.parse(cleaned);
+
+                const tagsHTML = result.concepts.map(c => `<span class="tag">${c}</span>`).join('');
+
+                out.innerHTML = `
+                <div class="card">
+                    <div class="lbl">Brief Overview</div>
+                    <div class="txt">${result.summary}</div>
+                    <hr>
+                    <div class="lbl">Step-by-Step Explanation</div>
+                    <div class="txt">${result.explanation}</div>
+                    <hr>
+                    <div class="lbl">Key Concepts</div>
+                    <div class="tags">${tagsHTML}</div>
+                    <hr>
+                    <div class="lbl">Pro Tip</div>
+                    <div class="txt">${result.tip}</div>
+                </div>`;
+
+                out.style.display = 'block';
+
+            } catch (e) {
+                out.innerHTML = `<div class="err"><strong>Error:</strong> ${e.message}<br><br>Check your API key and internet connection.</div>`;
+                out.style.display = 'block';
+            }
+
+            btn.disabled = false;
+            btn.textContent = 'Explain this code →';
+        }
+    </script>
+
+</body>
+
+</html>
