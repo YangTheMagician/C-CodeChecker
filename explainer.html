@@ -4,8 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>C++ Code Explainer (Gemini Edition)</title>
+    <title>C++ Code Explainer (Gemini 3 Edition)</title>
     <style>
+        /* [Styles remain the same as your version] */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -180,11 +181,10 @@
 
     <div class="container">
         <h1>C++ Code Explainer</h1>
-        <p class="subtitle">Powered by Gemini 1.5 Flash</p>
+        <p class="subtitle">Powered by Gemini 3 Flash</p>
 
         <div class="api-note">
-            <strong>Setup Required:</strong> Replace <code>YOUR_GEMINI_API_KEY_HERE</code> in the code with your key
-            from Google AI Studio.
+            Using <strong>Gemini 3.1 Flash-Lite</strong> for ultra-fast explanations.
         </div>
 
         <div class="samples">
@@ -201,8 +201,7 @@
     </div>
 
     <script>
-        // --- STEP 1: CONFIGURATION ---
-        const API_KEY = "YOUR_GEMINI_API_KEY_HERE";
+        const API_KEY = "AIzaSyBYSTj69-cJSo5Vo2mPE5hJr5BeLuYxlDg";
 
         const samples = {
             pointers: `#include <iostream>\nusing namespace std;\n\nint main() {\n    int x = 10;\n    int* ptr = &x;\n    cout << "Value: " << *ptr << endl;\n    *ptr = 20;\n    cout << "New value: " << x << endl;\n    return 0;\n}`,
@@ -216,7 +215,6 @@
             document.getElementById('out').style.display = 'none';
         }
 
-        // --- STEP 2: LOGIC ---
         async function run() {
             const code = document.getElementById('code').value.trim();
             if (!code) return;
@@ -242,8 +240,8 @@
         ${code}`;
 
             try {
-                // Gemini API uses a URL parameter for the key
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
+                // Using Gemini 3 Flash Preview - The 2026 workhorse model
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${API_KEY}`;
 
                 const response = await fetch(url, {
                     method: "POST",
@@ -259,10 +257,7 @@
                     throw new Error(data.error.message);
                 }
 
-                // Extract the text content from Gemini's response structure
                 const rawText = data.candidates[0].content.parts[0].text;
-
-                // Remove any potential markdown formatting the AI might include
                 const cleaned = rawText.replace(/```json|```/g, "").trim();
                 const result = JSON.parse(cleaned);
 
@@ -286,7 +281,7 @@
                 out.style.display = 'block';
 
             } catch (e) {
-                out.innerHTML = `<div class="err"><strong>Error:</strong> ${e.message}<br><br>Check your API key and internet connection.</div>`;
+                out.innerHTML = `<div class="err"><strong>Error:</strong> ${e.message}<br><br>Wait 30 seconds or refresh. If you just created the key, it may still be activating.</div>`;
                 out.style.display = 'block';
             }
 
@@ -294,7 +289,6 @@
             btn.textContent = 'Explain this code →';
         }
     </script>
-
 </body>
 
 </html>
